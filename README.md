@@ -1,5 +1,5 @@
 # scam-scanner-crypto
-hallo, this is repo about mrbeast scams or similar ( discord )
+hallo, this is a repo about mrbeast scams or similar ( discord )
 
 Local Python detector for crypto scam images using OpenCV (`ORB` + `RANSAC`), `pHash`/`dHash`, and Pillow (handles animated WebP decoys).
 
