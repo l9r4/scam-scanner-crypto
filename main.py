@@ -20,7 +20,7 @@ def get_gmt_timestamp():
     return datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
 
 
-def build_headers(url, include_if_modified=True):
+def build_headers(url):
     host = urlparse(url).netloc
     headers = {
         "Host": host,
@@ -28,6 +28,7 @@ def build_headers(url, include_if_modified=True):
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         "Alt-Used": host,
+        "If-Modified-Since": get_gmt_timestamp(),
         "Connection": "keep-alive",
         "Cookie": "__cf_bm=None",
         "Upgrade-Insecure-Requests": "1",
@@ -38,13 +39,11 @@ def build_headers(url, include_if_modified=True):
         "Priority": "u=0, i",
         "TE": "trailers",
     }
-    if include_if_modified:
-        headers["If-Modified-Since"] = get_gmt_timestamp()
     return headers
 
 
 def download_image_bytes(url, timeout=15):
-    req = Request(url, headers=build_headers(url, include_if_modified=True), method="GET")
+    req = Request(url, headers=build_headers(url), method="GET")
     try:
         with urlopen(req, timeout=timeout) as resp:
             return resp.read()
@@ -52,7 +51,7 @@ def download_image_bytes(url, timeout=15):
         if exc.code == 304:
             retry_req = Request(
                 url,
-                headers=build_headers(url, include_if_modified=False),
+                headers=build_headers(url),
                 method="GET",
             )
             try:
@@ -66,7 +65,6 @@ def download_image_bytes(url, timeout=15):
 
 
 def decode_best_frame(raw_bytes):
-    """Picks the highest-detail frame so animated WebP/GIF decoys are bypassed."""
     try:
         with Image.open(io.BytesIO(raw_bytes)) as pil_img:
             n_frames = getattr(pil_img, "n_frames", 1)
