@@ -1,13 +1,11 @@
 from datetime import datetime, timezone
-import io
+import io, cv2, warnings
+import numpy as np
+from PIL import Image
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
-import warnings
-import cv2
-import numpy as np
-from PIL import Image
 
 warnings.filterwarnings("ignore", message="Truncated File Read")
 cv2.ocl.setUseOpenCL(False)
